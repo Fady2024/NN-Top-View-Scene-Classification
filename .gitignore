@@ -1,0 +1,25 @@
+# ── Data (large images + competition CSVs) ──────────────────────────
+Data/
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ── Virtual environments ────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Generated run artifacts ─────────────────────────────────────────
+runs/
+
+# ── OS / editor ─────────────────────────────────────────────────────
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

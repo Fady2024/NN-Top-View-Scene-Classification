@@ -1,0 +1,19 @@
+{
+  "id": "fadygergeskodsy/kaggle-member1-best-90-10",
+  "title": "kaggle_member1_best_90_10",
+  "code_file": "kaggle_member1_best_90_10.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "fadygergeskodsy/member1-scene-clf-code"
+  ],
+  "competition_sources": [
+    "fcis-2026-nn-top-view-scene-classification"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

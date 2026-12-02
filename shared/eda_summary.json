@@ -1,0 +1,49 @@
+{
+  "num_train_labeled": 11476,
+  "num_test": 1100,
+  "num_classes": 11,
+  "class_counts": {
+    "baseball_field": 919,
+    "beach": 1099,
+    "dense_residential": 1109,
+    "farmland": 1070,
+    "forest": 950,
+    "harbor": 1079,
+    "medium_residential": 990,
+    "parking_lot": 1090,
+    "river": 1110,
+    "sparse_residential": 1000,
+    "storage_tanks": 1060
+  },
+  "min_class_count": 919,
+  "max_class_count": 1110,
+  "missing_train_files": 0,
+  "missing_test_files": 0,
+  "sampled_image_sizes": {
+    "256x256": 300
+  },
+  "sampled_image_modes": {
+    "RGB": 300
+  },
+  "default_split": {
+    "val_fraction": 0.2,
+    "train": 9180,
+    "val": 2296
+  },
+  "split_70_30": {
+    "train": 8032,
+    "val": 3444
+  },
+  "split_80_20": {
+    "train": 9180,
+    "val": 2296
+  },
+  "split_85_15": {
+    "train": 9756,
+    "val": 1720
+  },
+  "split_90_10": {
+    "train": 10328,
+    "val": 1148
+  }
+}
