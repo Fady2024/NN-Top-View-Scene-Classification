@@ -1,5 +1,6 @@
 # ── Data (large images + competition CSVs) ──────────────────────────
-Data/
+# Anchored to repo root so it does NOT match src/scene_clf/data/ (code)
+/Data/
 
 # ── Python ──────────────────────────────────────────────────────────
 __pycache__/
