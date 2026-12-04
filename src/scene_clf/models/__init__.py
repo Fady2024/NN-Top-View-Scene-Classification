@@ -9,6 +9,7 @@ from .base import ImageClassifier
 from .simple_cnn import SimpleCNN
 from .vgg_style import VGGStyleCNN
 from .vit_scratch import ViTScratch
+from .mobilenet_se import MobileNetSE
 
 
 def _build_scratch(cls):
@@ -37,10 +38,18 @@ def _build_vit_scratch(cfg: ModelConfig) -> ImageClassifier:
     )
 
 
+def _build_mobilenet_se(cfg: ModelConfig) -> ImageClassifier:
+    return MobileNetSE(
+        num_classes=cfg.num_classes,
+        base_channels=cfg.base_channels,
+        dropout=cfg.dropout,
+    )
+
 MODEL_REGISTRY: Dict[str, Callable[[ModelConfig], ImageClassifier]] = {
     "simple_cnn": _build_scratch(SimpleCNN),
     "vgg_style": _build_scratch(VGGStyleCNN),
     "vit_scratch": _build_vit_scratch,
+    "mobilenet_se": _build_mobilenet_se,
 }
 
 
