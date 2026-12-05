@@ -25,9 +25,7 @@ class PatchEmbedding(nn.Module):
 
     def forward(self, x):
         x = self.projection(x)
-
         x = x.flatten(2)
-
         x = x.transpose(1, 2)
 
         return x
@@ -49,11 +47,9 @@ class AddPositionEmbedding(nn.Module):
 
     def forward(self, x):
         batch_size = x.shape[0]
-
         cls_tokens = self.cls_token.expand(batch_size, -1, -1)
 
         x = torch.cat((cls_tokens, x), dim=1)
-
         x = x + self.pos_embedding
 
         return self.dropout(x)
@@ -67,18 +63,14 @@ class MultiHeadSelfAttention(nn.Module):
 
         self.num_heads = num_heads
         self.head_dim = embedding_dim // num_heads
-
         self.qkv = nn.Linear(embedding_dim, embedding_dim * 3)
-
         self.projection = nn.Linear(embedding_dim, embedding_dim)
-
         self.scale = self.head_dim ** -0.5
 
     def forward(self, x):
         batch_size, num_tokens, embedding_dim = x.shape
 
         qkv = self.qkv(x)
-
         qkv = qkv.reshape(
             batch_size,
             num_tokens,
@@ -88,19 +80,14 @@ class MultiHeadSelfAttention(nn.Module):
         )
 
         qkv = qkv.permute(2, 0, 3, 1, 4)
-
         q, k, v = qkv[0], qkv[1], qkv[2]
 
         attention = (q @ k.transpose(-2, -1)) * self.scale
-
         attention = attention.softmax(dim=-1)
 
         output = attention @ v
-
         output = output.transpose(1, 2)
-
         output = output.reshape(batch_size, num_tokens, embedding_dim)
-
         output = self.projection(output)
 
         return output
@@ -136,7 +123,6 @@ class TransformerEncoderBlock(nn.Module):
 
     def forward(self, x):
         x = x + self.attention(self.norm1(x))
-
         x = x + self.mlp(self.norm2(x))
 
         return x
@@ -182,20 +168,27 @@ class ViTScratch(ImageClassifier):
         )
 
         self.norm = nn.LayerNorm(embedding_dim)
-
         self.head = nn.Linear(embedding_dim, num_classes)
+        self._init_weights()
 
     def forward(self, x):
         x = self.patch_embedding(x)
-
         x = self.position_embedding(x)
-
         x = self.encoder_blocks(x)
-
         x = self.norm(x)
 
         cls_token = x[:, 0]
-
         output = self.head(cls_token)
 
         return output
+
+    def _init_weights(self):
+        nn.init.trunc_normal_(self.position_embedding.pos_embedding, std=0.02)
+        nn.init.trunc_normal_(self.position_embedding.cls_token, std=0.02)
+
+        for m in self.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.trunc_normal_(m.weight, std=0.02)
+
+                if m.bias is not None:
+                    nn.init.zeros_(m.bias)
