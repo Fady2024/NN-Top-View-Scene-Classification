@@ -1,33 +1,37 @@
-
 {
-"data": {
-    "root": "Data",
-    "split_csv": "shared/split.csv",
-    "image_size": 224,
-    "batch_size": 16,
-    "num_workers": 2,
-    "seed": 42,
-    "augment": true
-},
-"model": {
-    "name": "mobilenet_se",
-    "num_classes": 11,
-    "dropout": 0.3,
-    "base_channels": 32,
-    "pretrained": false,
-    "extra": {}
-},
-"train": {
-    "epochs": 30,
-    "lr": 0.001,
-    "weight_decay": 0.0001,
-    "optimizer": "adamw",
-    "scheduler": "cosine",
-    "early_stopping_patience": 7,
-    "class_weighted": false,
-    "grad_clip": 1.0,
-    "device": "auto",
-    "out_dir": "members/member4_multiscale_cnn/runs",
-    "seed": 42
-}
+    "data": {
+        "root": "Data",
+        "split_csv": "shared/split.csv",
+        "image_size": 224,
+        "batch_size": 64,
+        "num_workers": 2,
+        "seed": 42,
+        "augment": true,
+        "heavy_augment": true
+    },
+    "model": {
+        "name": "mobilenet_se",
+        "num_classes": 11,
+        "dropout": 0.3,
+        "base_channels": 32,
+        "pretrained": false,
+        "extra": {
+        "use_se": true
+        }
+    },
+    "train": {
+        "epochs": 60,
+        "lr": 0.001,
+        "weight_decay": 0.01,
+        "optimizer": "adamw",
+        "scheduler": "cosine_warmup",
+        "warmup_epochs": 3,
+        "early_stopping_patience": 15,
+        "label_smoothing": 0.1,
+        "class_weighted": false,
+        "grad_clip": 1.0,
+        "device": "auto",
+        "out_dir": "members/member4_multiscale_cnn/runs/mobilenet_se",
+        "seed": 42
+    }
 }
