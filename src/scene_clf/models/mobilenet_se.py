@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import torch
@@ -47,7 +46,6 @@ class DepthwiseSeparableConv(nn.Module):
         return x
 
 
-
 class SEBlock(nn.Module):
     def __init__(
         self,
@@ -76,7 +74,6 @@ class SEBlock(nn.Module):
         weights = weights.view(batch_size, channels, 1, 1)
 
         return x * weights
-
 
 
 class MobileNetSEBlock(nn.Module):
@@ -113,6 +110,7 @@ class MobileNetSE(ImageClassifier):
         num_classes: int = 11,
         base_channels: int = 32,
         dropout: float = 0.3,
+        use_se: bool = True,
     ) -> None:
         super().__init__(num_classes)
 
@@ -129,16 +127,24 @@ class MobileNetSE(ImageClassifier):
             nn.ReLU6(inplace=True),
         )
 
+        # (in_channels, out_channels, stride) for each block
+        block_config = [
+            (base_channels, 32, 1),
+            (32, 64, 2),
+            (64, 64, 1),
+            (64, 128, 2),
+            (128, 128, 1),
+            (128, 256, 2),
+            (256, 256, 1),
+            (256, 512, 2),
+            (512, 512, 1),
+        ]
+
         self.features = nn.Sequential(
-            MobileNetSEBlock(base_channels, 32, stride=1),
-            MobileNetSEBlock(32, 64, stride=2),
-            MobileNetSEBlock(64, 64, stride=1),
-            MobileNetSEBlock(64, 128, stride=2),
-            MobileNetSEBlock(128, 128, stride=1),
-            MobileNetSEBlock(128, 256, stride=2),
-            MobileNetSEBlock(256, 256, stride=1),
-            MobileNetSEBlock(256, 512, stride=2),
-            MobileNetSEBlock(512, 512, stride=1),
+            *[
+                MobileNetSEBlock(in_ch, out_ch, stride, use_se)
+                for in_ch, out_ch, stride in block_config
+            ]
         )
 
         self.classifier = nn.Sequential(
