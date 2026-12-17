@@ -1,0 +1,40 @@
+
+{
+"data": {
+    "root": "Data",
+    "split_csv": "shared/split.csv",
+    "image_size": 224,
+    "batch_size": 8,
+    "num_workers": 2,
+    "seed": 42,
+    "augment": true
+},
+"model": {
+    "name": "vit_scratch",
+    "num_classes": 11,
+    "dropout": 0.1,
+    "base_channels": 32,
+    "pretrained": false,
+    "extra": {
+    "image_size": 224,
+    "patch_size": 16,
+    "embedding_dim": 192,
+    "num_heads": 4,
+    "depth": 4,
+    "mlp_dim": 768
+    }
+},
+"train": {
+    "epochs": 30,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "optimizer": "adamw",
+    "scheduler": "cosine",
+    "early_stopping_patience": 7,
+    "class_weighted": false,
+    "grad_clip": 1.0,
+    "device": "auto",
+    "out_dir": "members/member3_vit/runs",
+    "seed": 42
+}
+}
