@@ -1,0 +1,41 @@
+{
+  "data": {
+    "root": "Data",
+    "split_csv": "shared/split.csv",
+    "image_size": 224,
+    "batch_size": 32,
+    "num_workers": 2,
+    "seed": 42,
+    "augment": true,
+    "heavy_augment": true
+  },
+  "model": {
+    "name": "transfer_convnext",
+    "num_classes": 11,
+    "dropout": 0.3,
+    "base_channels": 32,
+    "pretrained": true,
+    "extra": {
+      "backbone_name": "convnext_small.fb_in22k_ft_in1k",
+      "drop_path_rate": 0.2
+    }
+  },
+  "train": {
+    "epochs": 25,
+    "lr": 0.0002,
+    "weight_decay": 0.05,
+    "optimizer": "adamw",
+    "scheduler": "cosine_warmup",
+    "warmup_epochs": 2,
+    "early_stopping_patience": 7,
+    "label_smoothing": 0.1,
+    "class_weighted": false,
+    "grad_clip": 1.0,
+    "mixup_alpha": 0.2,
+    "cutmix_alpha": 0.5,
+    "freeze_backbone_epochs": 2,
+    "device": "auto",
+    "out_dir": "members/member5_transfer_ensemble/runs/convnext_small",
+    "seed": 42
+  }
+}

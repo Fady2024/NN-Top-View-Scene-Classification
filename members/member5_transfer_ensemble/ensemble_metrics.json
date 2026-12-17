@@ -1,0 +1,279 @@
+{
+  "models": [
+    "m2_residual_cnn_onecycle",
+    "m3_vit_scratch",
+    "m4_mobilenet_se"
+  ],
+  "selected_strategy": "equal_soft_vote",
+  "weights": [
+    0.3333,
+    0.3333,
+    0.3333
+  ],
+  "ensemble_val_acc": 0.9774,
+  "ensemble_oof_acc": 0.9774,
+  "num_val_samples": 2296,
+  "num_test_samples": 1100,
+  "individual_models": [
+    {
+      "name": "m2_residual_cnn_onecycle",
+      "member": "Member 2 (ResNet-style CNN, OneCycle)",
+      "val_acc": 0.9673,
+      "nll": 0.1273,
+      "val_probs": "members/member2_resnet/member2_resnet_results/outputs/residual_cnn_adamw_onecycle/residual_cnn_val_probs.npy",
+      "test_probs": "members/member2_resnet/member2_resnet_results/outputs/residual_cnn_adamw_onecycle/residual_cnn_test_probs.npy"
+    },
+    {
+      "name": "m3_vit_scratch",
+      "member": "Member 3 (ViT From Scratch)",
+      "val_acc": 0.9229,
+      "nll": 0.3052,
+      "val_probs": "members/member3_vit/outputs/vit_scratch_val_probs.npy",
+      "test_probs": "members/member3_vit/outputs/vit_scratch_test_probs.npy"
+    },
+    {
+      "name": "m4_mobilenet_se",
+      "member": "Member 4 (MobileNet + SE)",
+      "val_acc": 0.9669,
+      "nll": 0.1991,
+      "val_probs": "members/member4_multiscale_cnn/outputs/mobilenet_se_val_probs.npy",
+      "test_probs": "members/member4_multiscale_cnn/outputs/mobilenet_se_test_probs.npy"
+    }
+  ],
+  "strategies": {
+    "equal_soft_vote": {
+      "oof_acc": 0.9774,
+      "full_val_acc": 0.9774,
+      "nll": 0.1546,
+      "weights": [
+        0.3333,
+        0.3333,
+        0.3333
+      ]
+    },
+    "equal_geom_vote": {
+      "oof_acc": 0.9769,
+      "full_val_acc": 0.9769,
+      "nll": 0.0747,
+      "weights": [
+        0.3333,
+        0.3333,
+        0.3333
+      ]
+    },
+    "cv_accuracy_weighted": {
+      "oof_acc": 0.9765,
+      "full_val_acc": 0.9778,
+      "nll": 0.1433,
+      "weights": [
+        0.38,
+        0.21,
+        0.41
+      ]
+    },
+    "cv_temp_calibrated_nll": {
+      "oof_acc": 0.9739,
+      "full_val_acc": 0.9747,
+      "nll": 0.0871,
+      "weights": [
+        0.5715,
+        0.0,
+        0.4285
+      ]
+    },
+    "cv_logistic_stacking": {
+      "oof_acc": 0.9734,
+      "full_val_acc": 0.9734,
+      "nll": 0.0824,
+      "weights": null
+    }
+  },
+  "pairwise_error_diversity": {
+    "m2_residual_cnn_onecycle vs m3_vit_scratch": {
+      "errors_a": 75,
+      "errors_b": 177,
+      "shared_errors": 36,
+      "error_jaccard": 0.1667
+    },
+    "m2_residual_cnn_onecycle vs m4_mobilenet_se": {
+      "errors_a": 75,
+      "errors_b": 76,
+      "shared_errors": 25,
+      "error_jaccard": 0.1984
+    },
+    "m3_vit_scratch vs m4_mobilenet_se": {
+      "errors_a": 177,
+      "errors_b": 76,
+      "shared_errors": 45,
+      "error_jaccard": 0.2163
+    }
+  },
+  "member1_split_85_15_check": {
+    "n_val_intersection": 1720,
+    "m1_vgg_style_acc": 0.9297,
+    "canonical_ensemble_on_1720_acc": 0.9779,
+    "with_m1_weight_sweep": {
+      "w_m1=0.05": 0.9773,
+      "w_m1=0.10": 0.9773,
+      "w_m1=0.15": 0.9773
+    }
+  },
+  "per_class_acc": {
+    "baseball_field": 0.9783,
+    "beach": 0.9909,
+    "dense_residential": 0.9685,
+    "farmland": 0.9813,
+    "forest": 0.9789,
+    "harbor": 0.9907,
+    "medium_residential": 0.9394,
+    "parking_lot": 0.9908,
+    "river": 0.982,
+    "sparse_residential": 0.95,
+    "storage_tanks": 0.9953
+  },
+  "confusion_matrix": [
+    [
+      180,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2
+    ],
+    [
+      0,
+      218,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      215,
+      0,
+      0,
+      1,
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      210,
+      1,
+      0,
+      0,
+      0,
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      186,
+      0,
+      0,
+      1,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      214,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      11,
+      0,
+      0,
+      0,
+      186,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      216,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      0,
+      0,
+      218,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      6,
+      1,
+      0,
+      190,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      211
+    ]
+  ]
+}
