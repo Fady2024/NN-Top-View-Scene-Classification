@@ -80,9 +80,22 @@ def build_optimizer(cfg: TrainConfig, model: nn.Module) -> torch.optim.Optimizer
     raise KeyError(f"Unknown optimizer {cfg.optimizer!r}")
 
 
-def build_scheduler(cfg: TrainConfig, optimizer: torch.optim.Optimizer):
+def build_scheduler(
+    cfg: TrainConfig,
+    optimizer: torch.optim.Optimizer,
+    steps_per_epoch: Optional[int] = None,
+):
     if cfg.scheduler == "cosine":
         return torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
+    if cfg.scheduler == "onecycle":
+        if steps_per_epoch is None or steps_per_epoch < 1:
+            raise ValueError("onecycle scheduler requires a positive steps_per_epoch")
+        return torch.optim.lr_scheduler.OneCycleLR(
+            optimizer,
+            max_lr=cfg.lr,
+            epochs=cfg.epochs,
+            steps_per_epoch=steps_per_epoch,
+        )
     if cfg.scheduler == "cosine_warmup":
         # Linear warmup then cosine decay
         warmup = cfg.warmup_epochs
@@ -158,7 +171,9 @@ class Trainer:
             self._backbone_frozen = True
 
         self.optimizer = build_optimizer(cfg, model)
-        self.scheduler = build_scheduler(cfg, self.optimizer)
+        self.scheduler = build_scheduler(
+            cfg, self.optimizer, steps_per_epoch=len(self.train_loader)
+        )
 
         # ── SWA ──
         self.swa_model = None
@@ -222,13 +237,21 @@ class Trainer:
                             if self.cfg.grad_clip > 0:
                                 self.scaler.unscale_(self.optimizer)
                                 torch.nn.utils.clip_grad_norm_(model.parameters(), self.cfg.grad_clip)
+                            scale_before_step = self.scaler.get_scale()
                             self.scaler.step(self.optimizer)
                             self.scaler.update()
+                            if (
+                                self.cfg.scheduler == "onecycle"
+                                and self.scaler.get_scale() >= scale_before_step
+                            ):
+                                self.scheduler.step()
                         else:
                             loss.backward()
                             if self.cfg.grad_clip > 0:
                                 torch.nn.utils.clip_grad_norm_(model.parameters(), self.cfg.grad_clip)
                             self.optimizer.step()
+                            if self.cfg.scheduler == "onecycle":
+                                self.scheduler.step()
                     total_loss += loss.item() * len(targets)
                     # For accuracy tracking, use the original targets
                     y_true.extend(targets.tolist())
@@ -244,13 +267,21 @@ class Trainer:
                             if self.cfg.grad_clip > 0:
                                 self.scaler.unscale_(self.optimizer)
                                 torch.nn.utils.clip_grad_norm_(model.parameters(), self.cfg.grad_clip)
+                            scale_before_step = self.scaler.get_scale()
                             self.scaler.step(self.optimizer)
                             self.scaler.update()
+                            if (
+                                self.cfg.scheduler == "onecycle"
+                                and self.scaler.get_scale() >= scale_before_step
+                            ):
+                                self.scheduler.step()
                         else:
                             loss.backward()
                             if self.cfg.grad_clip > 0:
                                 torch.nn.utils.clip_grad_norm_(model.parameters(), self.cfg.grad_clip)
                             self.optimizer.step()
+                            if self.cfg.scheduler == "onecycle":
+                                self.scheduler.step()
                     total_loss += loss.item() * len(targets)
                     y_true.extend(targets.tolist())
                     y_pred.extend(logits.argmax(dim=1).tolist())
@@ -280,7 +311,9 @@ class Trainer:
                 self._backbone_frozen = False
                 # Rebuild optimizer with all params now unfrozen
                 self.optimizer = build_optimizer(self.cfg, self.model)
-                self.scheduler = build_scheduler(self.cfg, self.optimizer)
+                self.scheduler = build_scheduler(
+                    self.cfg, self.optimizer, steps_per_epoch=len(self.train_loader)
+                )
                 print(f"epoch {epoch}: backbone unfrozen, optimizer reset", flush=True)
 
             gen = getattr(self.train_loader, 'generator', None)
@@ -293,7 +326,7 @@ class Trainer:
             if self.swa_model is not None and epoch >= self.cfg.swa_start_epoch:
                 self.swa_model.update_parameters(self.model)
                 self.swa_scheduler.step()
-            elif self.scheduler is not None:
+            elif self.scheduler is not None and self.cfg.scheduler != "onecycle":
                 if self.cfg.scheduler == "plateau":
                     self.scheduler.step(val_acc)
                 else:
@@ -380,7 +413,7 @@ class Trainer:
         self.history = state["history"]
         self.best_val_acc = state["best_val_acc"]
         self._epochs_without_improvement = state["epochs_without_improvement"]
-        torch.set_rng_state(state["torch_rng"])
+        torch.set_rng_state(state["torch_rng"].cpu())
         _np.random.set_state(state["np_rng"])
         _random.setstate(state["py_rng"])
         if self.scaler is not None and "scaler_state" in state:
